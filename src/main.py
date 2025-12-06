@@ -248,6 +248,7 @@ def create_crawler(
         max_request_retries=1,
         request_handler_timeout=timedelta(seconds=timeout_per_url),
         browser_pool=BrowserPool(plugins=[CamoufoxPlugin()]),
+        max_concurrency=max_concurrency,
         # Note: max_concurrency is controlled by the browser_pool
     )
     
