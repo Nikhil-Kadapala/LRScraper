@@ -1,0 +1,168 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "Resource URL"
+      },
+      "title": {
+        "type": "string",
+        "description": "Content title"
+      },
+      "description": {
+        "type": "string",
+        "description": "Content description"
+      },
+      "author": {
+        "type": "string",
+        "description": "Content creator or instructor"
+      },
+      "platform": {
+        "type": "string",
+        "description": "Source platform"
+      },
+      "pricing": {
+        "type": "string",
+        "enum": ["free", "paid", "freemium", "unknown"],
+        "description": "Pricing model"
+      },
+      "price_amount": {
+        "type": "number",
+        "description": "Price in specified currency"
+      },
+      "price_currency": {
+        "type": "string",
+        "description": "Currency code (USD, EUR, GBP)"
+      },
+      "formats": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Content formats (video, text, interactive_course, quiz)"
+      },
+      "duration": {
+        "type": "string",
+        "description": "Content duration or reading time"
+      },
+      "difficulty_level": {
+        "type": "string",
+        "enum": ["beginner", "intermediate", "advanced"],
+        "description": "Difficulty level"
+      },
+      "rating": {
+        "type": "number",
+        "description": "User rating (0-5)"
+      },
+      "rating_count": {
+        "type": "integer",
+        "description": "Number of ratings"
+      },
+      "word_count": {
+        "type": "integer",
+        "description": "Text content word count"
+      },
+      "preview_text": {
+        "type": "string",
+        "description": "First 200 words of content"
+      },
+      "content_quality_score": {
+        "type": "integer",
+        "description": "Combined quality score (0-100)"
+      },
+      "llm_quality_score": {
+        "type": "integer",
+        "description": "LLM-assessed quality score (0-100)"
+      },
+      "llm_assessment": {
+        "type": "string",
+        "description": "LLM quality assessment text"
+      },
+      "validation_status": {
+        "type": "string",
+        "enum": ["success", "failed", "low_quality"],
+        "description": "Validation status"
+      },
+      "error_message": {
+        "type": "string",
+        "description": "Error details if validation failed"
+      },
+      "scraped_at": {
+        "type": "string",
+        "description": "ISO timestamp of scraping"
+      }
+    },
+    "required": ["url", "validation_status"]
+  },
+  "views": {
+    "overview": {
+      "title": "Overview",
+      "transformation": {
+        "fields": [
+          "title",
+          "url",
+          "platform",
+          "pricing",
+          "formats",
+          "content_quality_score",
+          "rating",
+          "difficulty_level",
+          "author",
+          "duration",
+          "validation_status"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "title": {
+            "label": "Title",
+            "format": "text"
+          },
+          "url": {
+            "label": "URL",
+            "format": "link"
+          },
+          "platform": {
+            "label": "Platform",
+            "format": "text"
+          },
+          "pricing": {
+            "label": "Pricing",
+            "format": "text"
+          },
+          "formats": {
+            "label": "Formats",
+            "format": "array"
+          },
+          "content_quality_score": {
+            "label": "Quality Score",
+            "format": "number"
+          },
+          "rating": {
+            "label": "Rating",
+            "format": "number"
+          },
+          "difficulty_level": {
+            "label": "Difficulty",
+            "format": "text"
+          },
+          "author": {
+            "label": "Author",
+            "format": "text"
+          },
+          "duration": {
+            "label": "Duration",
+            "format": "text"
+          },
+          "validation_status": {
+            "label": "Status",
+            "format": "text"
+          }
+        }
+      }
+    }
+  }
+}

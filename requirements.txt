@@ -1,0 +1,6 @@
+# Python dependencies for Learning Resource Content Scraper
+
+apify < 4.0.0
+apify-client
+crawlee[playwright]
+camoufox[geoip] ~= 0.4.5

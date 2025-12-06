@@ -1,0 +1,108 @@
+{
+  "title": "Learning Resource Content Scraper Input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "topics": {
+      "title": "Learning Topics (Auto-calls URL Generator)",
+      "type": "array",
+      "description": "If provided, Actor will automatically call the URL Generator to discover resources",
+      "editor": "stringList",
+      "items": {
+        "type": "string"
+      },
+      "prefill": ["Python FastAPI", "React hooks"]
+    },
+    "sourceDatasetId": {
+      "title": "Source Dataset ID",
+      "type": "string",
+      "description": "Dataset ID containing URLs to scrape (from URL Generator Actor)",
+      "editor": "textfield"
+    },
+    "sourceActorRunId": {
+      "title": "Source Actor Run ID",
+      "type": "string",
+      "description": "Run ID of URL Generator Actor to read dataset from",
+      "editor": "textfield"
+    },
+    "startUrls": {
+      "title": "Direct URL List",
+      "type": "array",
+      "description": "Direct list of URLs to scrape (alternative to dataset sources)",
+      "editor": "requestListSources",
+      "items": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          }
+        }
+      },
+      "prefill": [
+        {"url": "https://www.coursera.org/learn/python"}
+      ]
+    },
+    "maxUrlsPerTopic": {
+      "title": "Max URLs per Topic",
+      "type": "integer",
+      "description": "Maximum URLs to generate per topic (when using topics input)",
+      "default": 10,
+      "editor": "number"
+    },
+    "timeoutPerUrl": {
+      "title": "Timeout per URL (seconds)",
+      "type": "integer",
+      "description": "Maximum time to spend scraping each URL",
+      "default": 120,
+      "minimum": 30,
+      "maximum": 300,
+      "editor": "number"
+    },
+    "minWordCount": {
+      "title": "Minimum Word Count",
+      "type": "integer",
+      "description": "Minimum word count for content quality validation",
+      "default": 200,
+      "minimum": 0,
+      "editor": "number"
+    },
+    "enableLLMAssessment": {
+      "title": "Enable LLM Quality Assessment",
+      "type": "boolean",
+      "description": "Use AI to assess content quality (recommended, but adds cost)",
+      "default": true,
+      "editor": "checkbox"
+    },
+    "llmModel": {
+      "title": "LLM Model for Quality Assessment",
+      "type": "string",
+      "description": "AI model to use for quality assessment",
+      "default": "openai/gpt-4o-mini",
+      "enum": [
+        "openai/gpt-4o-mini",
+        "openai/gpt-4o",
+        "anthropic/claude-3.5-sonnet",
+        "anthropic/claude-3-haiku"
+      ],
+      "editor": "select"
+    },
+    "maxConcurrency": {
+      "title": "Max Concurrent Browsers",
+      "type": "integer",
+      "description": "Maximum number of browser instances to run in parallel",
+      "default": 3,
+      "minimum": 1,
+      "maximum": 10,
+      "editor": "number"
+    },
+    "maxRequestsPerCrawl": {
+      "title": "Max Requests per Crawl",
+      "type": "integer",
+      "description": "Maximum number of pages to scrape (0 = unlimited)",
+      "default": 0,
+      "minimum": 0,
+      "editor": "number"
+    }
+  },
+  "required": []
+}

@@ -1,0 +1,80 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "Discovered learning resource URL"
+      },
+      "topic": {
+        "type": "string",
+        "description": "Associated learning topic"
+      },
+      "source_platform": {
+        "type": "string",
+        "description": "Platform domain (e.g., 'coursera.org')"
+      },
+      "confidence_score": {
+        "type": "number",
+        "description": "AI confidence in relevance (0-1)",
+        "minimum": 0,
+        "maximum": 1
+      },
+      "search_query_used": {
+        "type": "string",
+        "description": "Query sent to AI model"
+      },
+      "description": {
+        "type": "string",
+        "description": "Brief description from AI"
+      }
+    },
+    "required": ["url", "topic", "source_platform"]
+  },
+  "views": {
+    "overview": {
+      "title": "Overview",
+      "transformation": {
+        "fields": [
+          "url",
+          "topic",
+          "source_platform",
+          "confidence_score",
+          "description",
+          "search_query_used"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "url": {
+            "label": "URL",
+            "format": "link"
+          },
+          "topic": {
+            "label": "Topic",
+            "format": "text"
+          },
+          "source_platform": {
+            "label": "Platform",
+            "format": "text"
+          },
+          "confidence_score": {
+            "label": "Confidence",
+            "format": "number"
+          },
+          "description": {
+            "label": "Description",
+            "format": "text"
+          },
+          "search_query_used": {
+            "label": "Search Query",
+            "format": "text"
+          }
+        }
+      }
+    }
+  }
+}
+

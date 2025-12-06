@@ -1,0 +1,68 @@
+{
+  "title": "Learning Resource URL Generator Input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "topics": {
+      "title": "Learning Topics",
+      "type": "array",
+      "description": "List of learning topics or skills to search for (e.g., 'Python FastAPI', 'React hooks', 'Docker deployment')",
+      "editor": "stringList",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "prefill": ["Python FastAPI", "React hooks"]
+    },
+    "maxUrlsPerTopic": {
+      "title": "Maximum URLs per Topic",
+      "type": "integer",
+      "description": "Maximum number of URLs to generate for each topic",
+      "default": 10,
+      "minimum": 1,
+      "maximum": 50,
+      "editor": "number"
+    },
+    "targetDomains": {
+      "title": "Target Educational Platforms",
+      "type": "array",
+      "description": "List of educational platform domains to target for content discovery",
+      "editor": "stringList",
+      "items": {
+        "type": "string"
+      },
+      "default": [
+        "coursera.org",
+        "udemy.com",
+        "freecodecamp.org",
+        "medium.com",
+        "youtube.com",
+        "realpython.com"
+      ],
+      "prefill": [
+        "coursera.org",
+        "udemy.com",
+        "freecodecamp.org",
+        "medium.com",
+        "youtube.com",
+        "realpython.com"
+      ]
+    },
+    "openRouterModel": {
+      "title": "OpenRouter AI Model",
+      "type": "string",
+      "description": "AI model to use for URL generation via OpenRouter",
+      "default": "perplexity/sonar-reasoning-pro",
+      "enum": [
+        "perplexity/sonar-reasoning-pro",
+        "perplexity/sonar-pro",
+        "openai/gpt-4o",
+        "openai/gpt-4o-mini",
+        "anthropic/claude-3.5-sonnet"
+      ],
+      "editor": "select"
+    }
+  },
+  "required": ["topics"]
+}
+

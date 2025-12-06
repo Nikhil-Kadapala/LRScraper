@@ -1,0 +1,17 @@
+{
+  "actorSpecification": 1,
+  "name": "learning-resource-content-scraper",
+  "title": "Learning Resource Content Scraper",
+  "description": "Validates and scrapes educational content from multiple platforms (Coursera, Udemy, freeCodeCamp, Medium, YouTube, RealPython). Extracts metadata, pricing, formats, and assesses quality using LLM.",
+  "version": "1.0.0",
+  "meta": {
+    "generatedBy": "Claude Sonnet 4.5"
+  },
+  "dockerfile": "./Dockerfile",
+  "input": "./.actor/input_schema.json",
+  "storages": {
+    "dataset": "./.actor/dataset_schema.json"
+  },
+  "environmentVariables": {},
+  "readme": "./README.md"
+}
