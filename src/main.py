@@ -1,6 +1,6 @@
 """Learning Resource Content Validator + Scraper - Main Module"""
 import asyncio
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any, Dict, List, Optional
 from urllib.parse import urlparse
 
@@ -245,10 +245,10 @@ def create_crawler(
     
     crawler = PlaywrightCrawler(
         max_requests_per_crawl=max_requests,
-        max_concurrency=max_concurrency,
         max_request_retries=1,
-        request_handler_timeout_secs=timeout_per_url,
-        browser_pool=BrowserPool(plugins=[CamoufoxPlugin()])
+        request_handler_timeout=timedelta(seconds=timeout_per_url),
+        browser_pool=BrowserPool(plugins=[CamoufoxPlugin()]),
+        # Note: max_concurrency is controlled by the browser_pool
     )
     
     @crawler.router.default_handler

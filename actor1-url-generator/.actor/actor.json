@@ -3,14 +3,14 @@
   "name": "learning-resource-url-generator",
   "title": "Learning Resource URL Generator",
   "description": "Discovers educational content URLs using Perplexity Sonar AI via OpenRouter, targeting platforms like Coursera, Udemy, freeCodeCamp, Medium, YouTube, and RealPython.",
-  "version": "1.0.0",
+  "version": "0.2",
   "meta": {
     "generatedBy": "Claude Sonnet 4.5"
   },
   "dockerfile": "./Dockerfile",
-  "input": "./.actor/input_schema.json",
+  "input": "./input_schema.json",
   "storages": {
-    "dataset": "./.actor/dataset_schema.json"
+    "dataset": "./dataset_schema.json"
   },
   "environmentVariables": {},
   "readme": "./README.md"

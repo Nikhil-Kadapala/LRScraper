@@ -1,12 +1,14 @@
 """Learning Resource URL Generator - Main Module"""
 import asyncio
 import json
+import os
 import re
 from typing import Any, Dict, List
 from urllib.parse import urlparse
 
 from apify import Actor
 from apify_client import ApifyClient
+import httpx  # For async HTTP requests to standby Actor
 
 
 DEFAULT_DOMAINS = [
@@ -37,6 +39,7 @@ async def main() -> None:
         
         Actor.log.info(f'Starting URL generation for {len(topics)} topics')
         Actor.log.info(f'Model: {model}')
+        Actor.log.info(f'Using official apify/openrouter (no API key needed)')
         Actor.log.info(f'Target domains: {", ".join(target_domains)}')
         
         # Process each topic
@@ -88,7 +91,7 @@ async def generate_urls_for_topic(
     prompt = create_prompt(topic, max_urls, domains)
     search_query = f"{topic} tutorial course {' OR '.join(domains)}"
     
-    # Call OpenRouter with retry logic
+    # Call OpenRouter with retry logic (no API key needed!)
     response = await call_openrouter_with_retry(model, prompt)
     
     if not response:
@@ -108,7 +111,7 @@ async def generate_urls_for_topic(
 
 
 def create_prompt(topic: str, max_urls: int, domains: List[str]) -> str:
-    """Create AI prompt for URL generation.
+    """Create AI prompt for URL generation optimized for Perplexity Sonar.
     
     Args:
         topic: Learning topic
@@ -120,29 +123,37 @@ def create_prompt(topic: str, max_urls: int, domains: List[str]) -> str:
     """
     domains_str = ', '.join(domains)
     
-    prompt = f"""Find the top {max_urls} learning resources for the topic: "{topic}"
+    # Perplexity Sonar is a search model - give it clear search instructions
+    prompt = f"""Search the web and find the top {max_urls} online learning resources about "{topic}".
 
-Only include resources from these educational platforms: {domains_str}
+IMPORTANT: Only include results from these educational platforms:
+{domains_str}
 
-For each resource, provide:
-1. url: The direct URL to the learning resource
-2. platform: The domain name (e.g., "coursera.org")
-3. confidence_score: Your confidence that this is relevant (0.0 to 1.0)
-4. description: Brief description (1-2 sentences)
+Search for actual courses, tutorials, and educational content about {topic}.
 
-Return your response as a JSON array of objects with these fields.
+For each resource you find, provide:
+- url: The complete URL to the resource
+- platform: The domain (e.g., "coursera.org", "udemy.com")
+- confidence_score: How relevant it is (0.0 to 1.0)
+- description: What the resource teaches (1-2 sentences)
 
-Example format:
+Format your response as a JSON array:
 [
   {{
-    "url": "https://coursera.org/learn/example",
-    "platform": "coursera.org",
+    "url": "https://www.udemy.com/course/fastapi-complete/",
+    "platform": "udemy.com",
     "confidence_score": 0.95,
-    "description": "Comprehensive course on the topic"
+    "description": "Complete FastAPI course for building APIs"
+  }},
+  {{
+    "url": "https://www.youtube.com/watch?v=abc123",
+    "platform": "youtube.com",  
+    "confidence_score": 0.88,
+    "description": "FastAPI tutorial video series"
   }}
 ]
 
-Return ONLY the JSON array, no additional text."""
+Return ONLY valid JSON, no markdown formatting, no explanatory text."""
     
     return prompt
 
@@ -152,7 +163,9 @@ async def call_openrouter_with_retry(
     prompt: str,
     max_retries: int = 3
 ) -> str:
-    """Call OpenRouter Actor with retry logic.
+    """Call OpenRouter Actor in Standby mode with retry logic.
+    
+    Uses the standby hostname for instant responses without waiting for Actor startup.
     
     Args:
         model: Model identifier
@@ -169,51 +182,69 @@ async def call_openrouter_with_retry(
     
     models_to_try = [model] + fallback_models
     
+    # Get Apify token from environment
+    apify_token = os.getenv('APIFY_TOKEN') or Actor.apify_client.token
+    
+    # OpenRouter Actor standby hostname
+    standby_url = "https://openrouter.apify.actor/api/v1/chat/completions"
+    
     for model_name in models_to_try:
         for attempt in range(max_retries):
             try:
-                Actor.log.info(f'Calling OpenRouter with model: {model_name} (attempt {attempt + 1}/{max_retries})')
+                Actor.log.info(f'Calling OpenRouter Standby with model: {model_name} (attempt {attempt + 1}/{max_retries})')
                 
-                # Get Apify client
-                apify_client = Actor.apify_client
+                # Prepare request payload (OpenAI-compatible format)
+                payload = {
+                    'model': model_name,
+                    'messages': [
+                        {
+                            'role': 'system',
+                            'content': 'You are an expert educational resource curator. Always respond with valid JSON arrays.'
+                        },
+                        {
+                            'role': 'user',
+                            'content': prompt
+                        }
+                    ],
+                    'temperature': 0.7,
+                    'max_tokens': 2000
+                }
                 
-                # Call OpenRouter Actor
-                run = await Actor.call(
-                    actor_id='apify/openrouter',
-                    run_input={
-                        'model': model_name,
-                        'messages': [
-                            {
-                                'role': 'system',
-                                'content': 'You are an expert educational resource curator. Always respond with valid JSON arrays.'
-                            },
-                            {
-                                'role': 'user',
-                                'content': prompt
-                            }
-                        ],
-                        'temperature': 0.7,
-                        'max_tokens': 2000
-                    }
-                )
+                headers = {
+                    'Content-Type': 'application/json',
+                    'Authorization': f'Bearer {apify_token}'
+                }
                 
-                if not run:
-                    Actor.log.warning(f'OpenRouter Actor call returned no result')
-                    continue
+                async with httpx.AsyncClient(timeout=120.0) as client:
+                    # Call standby endpoint
+                    response = await client.post(standby_url, json=payload, headers=headers)
+                    response.raise_for_status()
+                    
+                    # Parse OpenAI-compatible response
+                    result = response.json()
+                    
+                    # Extract content from response
+                    choices = result.get('choices', [])
+                    if choices and len(choices) > 0:
+                        message = choices[0].get('message', {})
+                        response_text = message.get('content', '')
+                        
+                        if response_text:
+                            Actor.log.info(f'Successfully got response from {model_name} (via Standby)')
+                            Actor.log.info(f'Response preview: {response_text[:500]}...')
+                            return response_text
                 
-                # Get output from key-value store
-                run_client = apify_client.run(run['id'])
-                kvs_client = run_client.key_value_store()
-                output = await kvs_client.get_record('OUTPUT')
+                Actor.log.warning(f'No content in OpenRouter response')
                 
-                if output and output.get('value'):
-                    response_text = output['value'].get('content', '')
-                    if response_text:
-                        Actor.log.info(f'Successfully got response from {model_name}')
-                        return response_text
+            except httpx.HTTPStatusError as e:
+                Actor.log.warning(f'HTTP error {e.response.status_code}: {e.response.text}')
                 
-                Actor.log.warning(f'No output content from OpenRouter')
-                
+                # Exponential backoff
+                if attempt < max_retries - 1:
+                    delay = 2 ** attempt
+                    Actor.log.info(f'Retrying in {delay} seconds...')
+                    await asyncio.sleep(delay)
+                    
             except Exception as e:
                 Actor.log.warning(f'OpenRouter call failed: {e}')
                 
@@ -341,4 +372,3 @@ def filter_by_domains(urls: List[Dict[str, Any]], target_domains: List[str]) -> 
 
 if __name__ == '__main__':
     asyncio.run(main())
-

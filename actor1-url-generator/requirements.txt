@@ -2,4 +2,5 @@
 
 apify < 4.0.0
 apify-client
+httpx  # For async HTTP requests to Apify API
 
